@@ -139,7 +139,7 @@ func main() {
 }
 
 func sendSyslogAlert(message string) {
-	sysLog, err := syslog.Dial("udp", "syslog:514", syslog.LOG_WARNING|syslog.LOG_DAEMON, "prism")
+	sysLog, err := syslog.Dial("udp", "syslog:514", syslog.LOG_WARNING|syslog.LOG_DAEMON, "tint")
 	if err != nil {
 		fmt.Printf("[ERROR] Failed to connect to syslog server (%s): %v\n", err)
 		return
