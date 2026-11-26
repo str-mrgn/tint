@@ -124,7 +124,9 @@ static int send_pcep_open(struct pcep_session *session)
         *p++ = 0x05;
 
 
-        // におけるpolaPCE 接続用TLV
+        // --- [Added for Pola PCE compatibility] ---
+        // Advertise SRv6-TE (PST=3), SR Policy Association, and SRv6 PCE capabilities
+        // required to establish a stateful PCEP session with Pola PCE.
         uint8_t extra_tlvs[] = {
             0x00, 0x22, 0x00, 0x18, 0x00, 0x00, 0x00, 0x02,
             0x01, 0x03, 0x00, 0x00, 0x00, 0x1a, 0x00, 0x04,
@@ -135,6 +137,7 @@ static int send_pcep_open(struct pcep_session *session)
         };
         memcpy(p, extra_tlvs, sizeof(extra_tlvs));
         p += sizeof(extra_tlvs);
+        // --- [End of addition] ---
 
         printf("  Including STATEFUL-PCE-CAPABILITY TLV (U+I)\n");
     } else {
@@ -259,7 +262,9 @@ static int process_pcep_message(struct pcep_session *session, uint8_t *buf, int 
             session->state = PCEP_STATE_SESSION_UP;
             printf("PCEP session UP (waiting for PCE-initiated LSPs)\n");
 
-            //本構成における
+            // --- [Added for Pola PCE compatibility] ---
+            // Send an End-of-Sync PCRpt (PLSP-ID=0, S=0) immediately after session UP
+            // so that Pola PCE marks the LSP-DB synchronization as finished.
             uint8_t eos_pcrpt[] = {
                 0x20, 0x0a, 0x00, 0x0c, // PCEP Header: ver=1, type=10(PCRpt), len=12
                 0x20, 0x10, 0x00, 0x08, // LSP Object: class=32, type=1, len=8
@@ -267,6 +272,7 @@ static int process_pcep_message(struct pcep_session *session, uint8_t *buf, int 
             };
             pcc_send_raw(eos_pcrpt, sizeof(eos_pcrpt));
             printf("Sent End-of-Sync PCRpt to PCE\n");
+            // --- [End of addition] ---
         }
         break;
 
@@ -533,6 +539,7 @@ int pcc_connect(void)
         return -1;
     }
     
+    // Disabled 100ms delay to ensure PCEP OPEN is sent before replying with KEEPALIVE
     //usleep(100000);
     
     // Send Open message

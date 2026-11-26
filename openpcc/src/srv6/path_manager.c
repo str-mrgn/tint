@@ -280,7 +280,6 @@ static void lsp_withdraw_all(struct lsp_entry *e)
 }
 
 // Install every SID of a parsed message into an LSP entry.
-//本構成における
 static int lsp_apply(struct lsp_entry *e, const struct pcep_parsed *pp)
 {
     int errors = 0;
@@ -292,10 +291,14 @@ static int lsp_apply(struct lsp_entry *e, const struct pcep_parsed *pp)
         e->sid_count++;
     }
 
-    // 決め打ち: 1本目(PLSP-ID 1)は Table 100、2本目(PLSP-ID 2)は Table 200 に登録
+    // --- [Extension for Headend SRv6 Policy Table Injection (PoC)] ---
+    // Install the received SID list as an SRv6 encapsulation route (seg6 mode encap)
+    // into a dedicated Linux routing table instead of local SIDs in the main table.
+    // Note: For PoC simplicity, PLSP-ID 1 and 2 are statically mapped to Table 100 and 200.
     uint32_t target_table = (e->plsp_id == 1) ? 100 : 200;
     if (netlink_add_srv6_encap_table(target_table, sid_list, e->sid_count, g_oif) != 0)
         errors++;
+    // --- [End of extension] ---
 
     strncpy(e->name, pp->name, sizeof(e->name) - 1);
     e->name[sizeof(e->name) - 1] = '\0';

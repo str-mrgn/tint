@@ -42,7 +42,9 @@ int netlink_add_srv6_local_sid(const struct in6_addr *sid, int prefix_len,
                                const char *oif_name,
                                int lcblock_bits, int lcnode_bits);
 
-//本構成における                               
+// --- [Extension for Headend SRv6 Policy Table Injection] ---
+// Install an IPv4 route with SRv6 encapsulation (SEG6_IPTUN_MODE_ENCAP)
+// into the specified Linux kernel routing table (table_id) via Netlink.                        
 int netlink_add_srv6_encap_table(uint32_t table_id,
                                  const struct in6_addr *sids, int sid_count,
                                  const char *oif_name);                               

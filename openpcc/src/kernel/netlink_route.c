@@ -22,8 +22,8 @@
 #include <linux/lwtunnel.h>
 #include <linux/seg6_local.h>
 #include <linux/ipv6.h>
-#include <linux/seg6.h> //本構成における
-#include <linux/seg6_iptunnel.h> //本構成における
+#include <linux/seg6.h>          // --- [Extension for Headend SRv6 Policy Table Injection] ---
+#include <linux/seg6_iptunnel.h> // Install an IPv4 route with SRv6 encapsulation (SEG6_IPTUN_MODE_ENCAP)
 #include "netlink_route.h"
 
 // Maximum Netlink message buffer
@@ -261,7 +261,9 @@ int netlink_del_srv6_route(const struct in6_addr *dst, int prefix_len)
 }
 
 
-//本構成における
+// --- [Extension for Headend SRv6 Policy Table Injection] ---
+// Install an IPv4 route with SRv6 encapsulation (SEG6_IPTUN_MODE_ENCAP)
+// into the specified Linux kernel routing table (table_id) via Netlink.
 int netlink_add_srv6_encap_table(uint32_t table_id,
                                  const struct in6_addr *sids, int sid_count,
                                  const char *oif_name)
