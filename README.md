@@ -10,8 +10,8 @@ In this architecture, traffic classification rules and SRv6 paths are provisione
    [Pola PCE](https://github.com/nttcom/pola) pushes explicit SRv6 segment lists to [OpenPCC](https://github.com/Azunyan19/OpenPCC) running on `router1`. OpenPCC installs `encap seg6 mode encap` routes into dedicated Linux routing tables (`table 100` for `router3` path, `table 200` for `router4` path).
 2. **Flow Classification & Binding (BGP Flowspec)**:
    An external GoBGP route server advertises IPv4 Flowspec rules (5-tuple match + BGP Color Extended Community) to `router1`.
-3. **Validation & Alerting (`prism`)**:
-   `prism` monitors GoBGP RIB events via gRPC, checks whether the corresponding SRv6 Policy table exists in the kernel via Netlink, and installs `ip rule` (PBR) entries. If a referenced SRv6 Policy table does not exist, it blocks PBR installation and sends a warning alert to a remote Syslog server.
+3. **Validation & Alerting (`tint`)**:
+   `tint` monitors GoBGP RIB events via gRPC, checks whether the corresponding SRv6 Policy table exists in the kernel via Netlink, and installs `ip rule` (PBR) entries. If a referenced SRv6 Policy table does not exist, it blocks PBR installation and sends a warning alert to a remote Syslog server.
 
 ## Topology
 
